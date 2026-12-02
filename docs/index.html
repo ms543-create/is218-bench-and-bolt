@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench &amp; Bolt | Group Customer Studio Plan</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f8fb; color: #193247; font: 1rem/1.65 'Segoe UI', sans-serif; }
+main { max-width: 1050px; margin: auto; padding: 32px 24px 72px; }
+h1 { font-size: clamp(2.3rem,6vw,3.8rem); line-height:1.15; }
+h2 { font-size: 1.8rem; } h3 { margin-top: 2.4rem; font-size: 1.3rem; }
+a { color: #15568a; text-underline-offset: 3px; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #ac4b00; outline-offset: 3px; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: 1rem; }
+th,td { text-align: left; border: 1px solid #b9cbd9; padding: 12px; vertical-align: top; }
+th { background: #e5eef5; }
+@media(max-width:700px) { table { display:block; overflow-x:auto; } main { padding: 20px 16px; } }
+</style></head><body><main>
+<h1 id="bench-bolt">Bench &amp; Bolt</h1>
+<p><a id="review-1-plan"></a></p>
+<h2 id="review-1-plan">Review 1 — Plan</h2>
+<p><strong>Group Customer Studio · Solo draft · Updated December 1, 2026.</strong> This revises the November 12 planning draft for the checkpoint originally due November 13 at 10 a.m. Eastern.</p>
+<p>Momo Sacko selected Bench &amp; Bolt's staff-intake direction for this draft. Instructor confirmation of solo work, a different real reviewer, and a completed customer scope conversation remain pending. The stories below are proposed for review.</p>
+<p><a href="https://github.com/ms543-create/is218-bench-and-bolt">Repository</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/blob/main/PROJECT-RECORD.md">Project record source</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/CUSTOMER-NOTES.md">Customer notes</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/issues/1">Review issue</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/commits/main/">Changes</a></p>
+<h3 id="customer-and-question">Customer and question</h3>
+<p>The course kit supplies Maya Chen, fictional owner of Bench &amp; Bolt, a bike-repair shop. The intended user is the shop coordinator. The planning question is whether one small intake queue can preserve a repair request and communicate its current status clearly.</p>
+<p><strong>Scenario facts.</strong> An inquiry begins Pending review. Acceptance means the shop has agreed to take the job. A preferred day remains a preference. Records must survive restart. These statements come from the prepared simulated customer scenario. No actual customer dialogue has been recorded. <a href="https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md">Original scenario</a> · <a href="https://keithwilliams.org/is218-studio/projects/customer-simulator.html">Course kit</a></p>
+<h3 id="two-options">Two options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Workflow</th>
+<th>Tradeoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Staff intake</td>
+<td>Coordinator records a walk-in inquiry, finds it in the queue and updates its status.</td>
+<td>One operating role keeps the first interface small; staff must enter each request.</td>
+</tr>
+<tr>
+<td>B · Rider intake</td>
+<td>Rider submits an inquiry; coordinator reviews it separately.</td>
+<td>Direct rider entry adds a public form and a permission boundary around the staff queue.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Working choice — A.</strong> Keep one local workstation workflow so intake, persistent storage and status handling can be demonstrated together. This rationale was drafted with AI and needs the owner's explanation in review.</p>
+<h3 id="four-proposed-stories-features-and-checks">Four proposed stories, features and checks</h3>
+<table>
+<thead>
+<tr>
+<th>User story</th>
+<th>Planned feature</th>
+<th>Acceptance check — unrun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As coordinator, enter an inquiry and give the rider a reference.</td>
+<td>Validated intake form and receipt.</td>
+<td>A valid city-bike request gets an ID and Pending review. Blank, unsupported or overlong input creates no record.</td>
+</tr>
+<tr>
+<td>As coordinator, find yesterday's inquiry when reopening the app.</td>
+<td>Stored queue ordered by creation.</td>
+<td>Start a new app instance with the same database and find the original ID, values and status.</td>
+</tr>
+<tr>
+<td>As coordinator, accept or decline a pending inquiry and complete an accepted job.</td>
+<td>Server-controlled status update.</td>
+<td>Accept, then complete a request. A direct Pending review → Completed request is rejected with no data change.</td>
+</tr>
+<tr>
+<td>As coordinator, explain the next step consistently.</td>
+<td>Detail view and queue read the same stored record.</td>
+<td>Both views show the same status, and a preferred Friday remains labeled as a preference.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-and-status-rules">Data and status rules</h3>
+<p>Save an inquiry ID, synthetic rider label, bike type (city, road or other), nonblank problem description of 1–240 characters, optional preferred-day text up to 40 characters, status and creation order.</p>
+<table>
+<thead>
+<tr>
+<th>Current state</th>
+<th>Allowed next state</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pending review</td>
+<td>Accepted or Declined</td>
+<td>Staff have made a decision.</td>
+</tr>
+<tr>
+<td>Accepted</td>
+<td>Completed</td>
+<td>Staff have finished the job.</td>
+</tr>
+<tr>
+<td>Declined</td>
+<td>None</td>
+<td>Final decision.</td>
+</tr>
+<tr>
+<td>Completed</td>
+<td>None</td>
+<td>Final outcome.</td>
+</tr>
+</tbody>
+</table>
+<p>Validate transitions on the server, including direct requests. A rejected change must leave the stored inquiry intact. Use synthetic fixtures throughout. Keep actual contact details, payments, quotes, inventory, booking and automated messages outside the proposed scope.</p>
+<h3 id="main-parts-and-privacy">Main parts and privacy</h3>
+<p>Proposed stack: Python, Flask, SQLite, server-rendered HTML/CSS and pytest.</p>
+<p>Form → Flask validation → inquiry/transition rules → SQLite transaction → queue and detail views.</p>
+<p>Both views read the same database row. The first demo would bind to localhost for a trusted coordinator. Public hosting would require real server-side authentication and coordinator permissions. The public documentation site contains the plan and synthetic examples.</p>
+<p><strong>Pattern experiment, planned.</strong> Compare simple conditionals with a table of allowed status transitions. Run the same allowed/rejected transition cases against both; choose the form the owner can explain and maintain most clearly.</p>
+<h3 id="ownership-and-different-reviewers">Ownership and different reviewers</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Proposed owner</th>
+<th>Design, coding and testing responsibility</th>
+<th>Different reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intake and receipt</td>
+<td>Momo Sacko</td>
+<td>Field wording, validation, save behavior and invalid-input checks.</td>
+<td>Real classmate — pending</td>
+</tr>
+<tr>
+<td>Queue and status</td>
+<td>Momo Sacko</td>
+<td>Queue layout, permitted transitions, persistence and restart checks.</td>
+<td>Real classmate — pending</td>
+</tr>
+<tr>
+<td>Integration and documentation</td>
+<td>Momo Sacko</td>
+<td>Consistent views, setup, end-to-end checks and evidence links.</td>
+<td>Real classmate — pending</td>
+</tr>
+</tbody>
+</table>
+<p>This is a solo draft. If teammates join, rebalance these slices so each person designs, implements and checks meaningful work, and assign a different named reviewer. Current implemented app contributions are pending.</p>
+<h3 id="review-and-check-plan">Review and check plan</h3>
+<ul>
+<li><strong>Observed December 1.</strong> The draft was compared with the supplied repair-shop scenario and AGENTS.md instructions. The rule table includes the scenario's terminal states and restart requirement.</li>
+<li><strong>AI review.</strong> Codex suggested the stories and identified that a receipt alone could hide missing persistence. Story 2 therefore requires a new app instance using the same store. Human scope review remains pending.</li>
+<li><strong>Keyboard check, planned.</strong> Tab through intake, submit invalid data, locate its error and correct it without a mouse.</li>
+<li><strong>Phone check, planned.</strong> At 390px width, read the queue and use every status action without horizontal scrolling.</li>
+<li><strong>Privacy check, planned.</strong> Use synthetic data; if hosted publicly, test an unauthorized direct request to the coordinator queue and status endpoint.</li>
+<li><strong>Useful measure, planned.</strong> Ask a real reader to locate inquiry B-17 and explain its status within 60 seconds. Record elapsed time with a stopwatch and confusion in the GitHub issue. This threshold is a proposed usability goal.</li>
+<li><strong>Assumption.</strong> Staff can distinguish an accepted repair from a scheduled appointment using the proposed wording. A real reader must test that assumption.</li>
+</ul>
+<p><strong>Peer task.</strong> Open the scenario source, then read “B-17 · Pending review · Preferred day Friday.” Explain the promise and possible next states. Point out a confusing assumption. Record the real observation and choose implement, investigate, defer or decline with a reason. Link accepted changes and checks, then ask the same reviewer to retry. Keep unresolved work open with a next step. <a href="https://github.com/ms543-create/is218-bench-and-bolt/issues/1">Pending review issue</a></p>
+<h3 id="submission-update">Submission update</h3>
+<p><strong>Changed</strong> — Selected the staff-intake draft, documented four stories, saved data, status rules and proposed solo ownership.</p>
+<p><strong>Checked</strong> — Compared the plan with the supplied scenario. Application, keyboard, phone and real peer checks remain unrun.</p>
+<p><strong>Next</strong> — Confirm the solo arrangement, review the proposed scope, name a different reviewer and record real feedback before the first build.</p>
+<p><strong>Personal contribution draft for Momo to review</strong> — I selected Bench &amp; Bolt's staff-intake direction and worked with AI on the planning draft. Coding and independent verification are still planned.</p>
+
+</main></body></html>
