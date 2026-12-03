@@ -1,15 +1,29 @@
 # Bench & Bolt · Group Customer Studio
 
-[Review 1 plan](https://ms543-create.github.io/is218-bench-and-bolt/#review-1-plan)
+[Review 4 record](https://ms543-create.github.io/is218-bench-and-bolt/#review-4) · [Portfolio presentation](https://ms543-create.github.io/career---portfolio/demo.html)
 
-This repository contains a solo planning draft for a fictional bike-repair inquiry queue. Instructor confirmation of the solo arrangement and real peer review are pending.
+Local staff-intake prototype for the fictional repair shop. Momo approved this workflow on December 3; Codex wrote and tested the implementation. Solo-work confirmation and real peer review remain pending.
 
-Edit PROJECT-RECORD.md as the single project record. The public documentation is generated from it. Customer discussion notes live in customer-kit/CUSTOMER-NOTES.md; the remaining kit files are the supplied course references.
+## Run locally
 
-To rebuild the documentation with PowerShell 7, run:
+Use Python 3.14. In this repository:
 
-~~~powershell
-pwsh -File build-docs.ps1
-~~~
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m flask --app app run --host 127.0.0.1 --port 4191
+```
 
-GitHub Pages serves docs/ from main. This stage contains planning documentation. Application implementation and checks are pending.
+Open http://127.0.0.1:4191 on the same computer. Keep the terminal open. Use synthetic data only. This is a trusted local coordinator tool, not a publicly authenticated service. Do not expose it through a tunnel or bind it to a public interface. The app rejects non-loopback clients and unexpected host names, and protects changes with CSRF tokens.
+
+Create Demo rider / city / Brake rub / Friday. Accept the request to hand it to repair staff, then mark it completed. The queue and detail read the same saved record. History records each transition; no real notification, booking or payment happens. Stop and restart the app to show persistence. Keep the ignored instance directory, which stores SQLite data and the session key.
+
+## Checks
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q
+```
+
+December 3: 9 tests passed. Browser rehearsal is pending after the embedded preview timed out. See tests/test_workflow.py and the project record for exact checks.
+
+Edit PROJECT-RECORD.md as the single record; run `pwsh -File build-docs.ps1` to generate docs/index.html. GitHub Pages hosts documentation only, not the Flask app.
