@@ -1,6 +1,6 @@
 # Bench & Bolt
 
-[Current Review 4 build](#review-4) — December 3 implementation update. The Review 1 section below preserves the earlier plan.
+[First Working Slice](#first-working-slice) · [Current Review 4 build](#review-4). The Review 1 section below preserves the earlier plan.
 
 <a id="review-1-plan"></a>
 
@@ -91,6 +91,29 @@ This is a solo draft. If teammates join, rebalance these slices so each person d
 
 **Personal contribution draft for Momo to review** — I selected Bench & Bolt's staff-intake direction and worked with AI on the planning draft. Coding and independent verification are still planned.
 
+
+<a id="first-working-slice"></a>
+
+## Review 2 — First Working Slice
+
+Bench & Bolt gives the shop coordinator a way to record a walk-in bike repair inquiry and find it again. Flask validates the form before writing to SQLite. The coordinator’s queue reads the saved inquiry and shows the same reference and status after restart.
+
+[Run the app locally](https://github.com/ms543-create/is218-bench-and-bolt#run-locally) · [Repository](https://github.com/ms543-create/is218-bench-and-bolt) · [Workflow tests](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py) · [Peer review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1)
+
+### Demo task for a classmate
+
+1. Record an inquiry with the synthetic name **Demo rider**, bike type **City**, problem **Brake rub**, and preferred day **Friday**. Find its reference in the coordinator queue under **Pending review**.
+2. Try an inquiry with a blank problem. Check that the app rejects it and that the queue still contains the first inquiry.
+3. Restart the app from the same folder, keeping its database. Find the original reference and confirm its status is still **Pending review**.
+
+Give the classmate the task without hints, then swap roles. Record where they hesitated, what they observed and any feedback in the linked issue. This classmate walkthrough remains to be documented.
+
+### Checks and design decision
+
+- **Automated walkthrough.** A valid request appeared in the queue as Pending review. A whitespace-only problem returned HTTP 422 and added no queue entry. A fresh app instance using the same SQLite database showed the original reference and status. The full local workflow suite passed **9 tests**.
+- **Design pattern.** A state-transition table maps each repair status to the next actions staff can take. An automated test compared the table with an `if`-based version across 25 state pairs. Both agreed. The table keeps the allowed actions in one place for the detail screen and server validation.
+- **Simulated customer input.** The fictional repair-shop scenario supplied the pending-review status, the distinction between a preferred day and a booking, and the restart requirement. These came from the prepared scenario. [Customer scenario](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md)
+- **Contribution and verification.** Momo chose the staff-intake scope and approved the local workflow. Codex implemented intake, queue, and storage and ran the automated checks. The project record currently describes a solo arrangement and has no documented second contributor or classmate checker. Instructor confirmation of the solo arrangement remains pending.
 
 <a id="review-4"></a>
 

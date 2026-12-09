@@ -15,7 +15,7 @@ th { background: #e5eef5; }
 @media(max-width:700px) { table { display:block; overflow-x:auto; } main { padding: 20px 16px; } }
 </style></head><body><main>
 <h1 id="bench-bolt">Bench &amp; Bolt</h1>
-<p><a href="#review-4">Current Review 4 build</a> — December 3 implementation update. The Review 1 section below preserves the earlier plan.</p>
+<p><a href="#first-working-slice">First Working Slice</a> · <a href="#review-4">Current Review 4 build</a>. The Review 1 section below preserves the earlier plan.</p>
 <p><a id="review-1-plan"></a></p>
 <h2 id="review-1-plan">Review 1 — Plan</h2>
 <p><strong>Group Customer Studio · Solo draft · Updated December 1, 2026.</strong> This revises the November 12 planning draft for the checkpoint originally due November 13 at 10 a.m. Eastern.</p>
@@ -166,6 +166,24 @@ th { background: #e5eef5; }
 <p><strong>Checked</strong> — Compared the plan with the supplied scenario. Application, keyboard, phone and real peer checks remain unrun.</p>
 <p><strong>Next</strong> — Confirm the solo arrangement, review the proposed scope, name a different reviewer and record real feedback before the first build.</p>
 <p><strong>Personal contribution draft for Momo to review</strong> — I selected Bench &amp; Bolt's staff-intake direction and worked with AI on the planning draft. Coding and independent verification are still planned.</p>
+<p><a id="first-working-slice"></a></p>
+<h2 id="review-2-first-working-slice">Review 2 — First Working Slice</h2>
+<p>Bench &amp; Bolt gives the shop coordinator a way to record a walk-in bike repair inquiry and find it again. Flask validates the form before writing to SQLite. The coordinator’s queue reads the saved inquiry and shows the same reference and status after restart.</p>
+<p><a href="https://github.com/ms543-create/is218-bench-and-bolt#run-locally">Run the app locally</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt">Repository</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py">Workflow tests</a> · <a href="https://github.com/ms543-create/is218-bench-and-bolt/issues/1">Peer review issue</a></p>
+<h3 id="demo-task-for-a-classmate">Demo task for a classmate</h3>
+<ol>
+<li>Record an inquiry with the synthetic name <strong>Demo rider</strong>, bike type <strong>City</strong>, problem <strong>Brake rub</strong>, and preferred day <strong>Friday</strong>. Find its reference in the coordinator queue under <strong>Pending review</strong>.</li>
+<li>Try an inquiry with a blank problem. Check that the app rejects it and that the queue still contains the first inquiry.</li>
+<li>Restart the app from the same folder, keeping its database. Find the original reference and confirm its status is still <strong>Pending review</strong>.</li>
+</ol>
+<p>Give the classmate the task without hints, then swap roles. Record where they hesitated, what they observed and any feedback in the linked issue. This classmate walkthrough remains to be documented.</p>
+<h3 id="checks-and-design-decision">Checks and design decision</h3>
+<ul>
+<li><strong>Automated walkthrough.</strong> A valid request appeared in the queue as Pending review. A whitespace-only problem returned HTTP 422 and added no queue entry. A fresh app instance using the same SQLite database showed the original reference and status. The full local workflow suite passed <strong>9 tests</strong>.</li>
+<li><strong>Design pattern.</strong> A state-transition table maps each repair status to the next actions staff can take. An automated test compared the table with an <code>if</code>-based version across 25 state pairs. Both agreed. The table keeps the allowed actions in one place for the detail screen and server validation.</li>
+<li><strong>Simulated customer input.</strong> The fictional repair-shop scenario supplied the pending-review status, the distinction between a preferred day and a booking, and the restart requirement. These came from the prepared scenario. <a href="https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md">Customer scenario</a></li>
+<li><strong>Contribution and verification.</strong> Momo chose the staff-intake scope and approved the local workflow. Codex implemented intake, queue, and storage and ran the automated checks. The project record currently describes a solo arrangement and has no documented second contributor or classmate checker. Instructor confirmation of the solo arrangement remains pending.</li>
+</ul>
 <p><a id="review-4"></a></p>
 <h2 id="review-4-demo-build">Review 4 — Demo build</h2>
 <p><strong>December 3, 2026.</strong> Momo explicitly approved building the local staff-intake → repair queue → completed workflow. Codex implemented and checked it. This approval is not a simulated customer interview, classmate review or instructor confirmation of solo work.</p>
