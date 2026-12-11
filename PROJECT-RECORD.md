@@ -1,6 +1,6 @@
 # Bench & Bolt
 
-[First Working Slice](#first-working-slice) · [Current Review 4 build](#review-4). The Review 1 section below preserves the earlier plan.
+[First Working Slice](#first-working-slice) · [Integrated Build](#integrated-build) · [Current Review 4 build](#review-4). The Review 1 section below preserves the earlier plan.
 
 <a id="review-1-plan"></a>
 
@@ -114,6 +114,33 @@ Give the classmate the task without hints, then swap roles. Record where they he
 - **Design pattern.** A state-transition table maps each repair status to the next actions staff can take. An automated test compared the table with an `if`-based version across 25 state pairs. Both agreed. The table keeps the allowed actions in one place for the detail screen and server validation.
 - **Simulated customer input.** The fictional repair-shop scenario supplied the pending-review status, the distinction between a preferred day and a booking, and the restart requirement. These came from the prepared scenario. [Customer scenario](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md)
 - **Contribution and verification.** Momo chose the staff-intake scope and approved the local workflow. Codex implemented intake, queue, and storage and ran the automated checks. The project record currently describes a solo arrangement and has no documented second contributor or classmate checker. Instructor confirmation of the solo arrangement remains pending.
+
+<a id="integrated-build"></a>
+
+## Review 3 — Integrated Build
+
+Bench & Bolt connects walk-in intake, the coordinator’s queue, and repair handoff. A valid inquiry gets one reference in SQLite. The queue and details read that same record. Each accepted status change is saved together with a history entry.
+
+[Open the local app](http://[::1]:8765/) · [Run the app and see the repository](https://github.com/ms543-create/is218-bench-and-bolt#run-locally) · [Workflow tests](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py) · [Studio review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1)
+
+### Follow one request
+
+1. Enter **Demo rider / City / Brake rub / Friday**. Find the saved reference under **Pending review** in the queue.
+2. Show the automated check for trying to complete a pending request. It returns **HTTP 409**. Staff can accept or decline a pending request.
+3. Accept the inquiry to hand it to repair staff, then mark the repair **Completed**. Friday remains the rider’s preferred day. Open the request details and show its status history.
+4. Restart Bench & Bolt from the same folder with the same SQLite database. Reopen the request from the queue and compare the reference, final status, and history.
+
+### Checked in the current build
+
+All **10 tests passed**. The handoff test verifies that the queue and detail agree, then opens the original request with a new app instance and the same database. The rejected-action test checks that an attempted skip from Pending review to Completed fails, along with repeated or terminal changes. The current build also uses a separate session cookie so the game and repair app can share one browser on localhost. [Handoff and restart test](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py#L27-L38) · [Rejected-action test](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py#L40-L50)
+
+### Simulated customer change
+
+The course scenario asks whether Maya Chen can flag a pending inquiry as **Needs follow-up**. The flag is deferred so the release can focus on intake, status rules, and handoff. A later build would need to store the flag, show it in the queue and detail, and make it read-only once the inquiry leaves Pending review. [Simulated customer scenario](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md)
+
+### Contribution and peer review
+
+Momo chose the staff-intake scope and approved the request workflow through coordinator handoff. Codex implemented it and ran the automated tests. The current project record describes a solo arrangement. Peer observations and a teammate check remain undocumented. Give a classmate the request task above, swap roles, and record their observations in the [Studio review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1).
 
 <a id="review-4"></a>
 
