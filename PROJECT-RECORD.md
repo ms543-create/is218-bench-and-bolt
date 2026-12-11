@@ -1,6 +1,6 @@
 # Bench & Bolt
 
-[First Working Slice](#first-working-slice) · [Integrated Build](#integrated-build) · [Current Review 4 build](#review-4). The Review 1 section below preserves the earlier plan.
+[First Working Slice](#first-working-slice) · [Integrated Build](#integrated-build) · [Improve and Hand Off](#improve-and-hand-off). The Review 1 section below preserves the earlier plan.
 
 <a id="review-1-plan"></a>
 
@@ -143,40 +143,41 @@ The course scenario asks whether Maya Chen can flag a pending inquiry as **Needs
 Momo chose the staff-intake scope and approved the request workflow through coordinator handoff. Codex implemented it and ran the automated tests. The current project record describes a solo arrangement. Peer observations and a teammate check remain undocumented. Give a classmate the request task above, swap roles, and record their observations in the [Studio review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1).
 
 <a id="review-4"></a>
+<a id="improve-and-hand-off"></a>
 
-## Review 4 — Demo build
+## Review 4 — Improve and Hand Off
 
-**December 3, 2026.** Momo explicitly approved building the local staff-intake → repair queue → completed workflow. Codex implemented and checked it. This approval is not a simulated customer interview, classmate review or instructor confirmation of solo work.
+Momo chose the staff-intake scope and approved the request workflow through repair handoff. Codex implemented the app and ran the tests. The project record describes a solo build. Instructor confirmation, teammate checks and a real classmate’s feedback and retry remain undocumented.
 
-[App setup and demo](https://github.com/ms543-create/is218-bench-and-bolt#run-locally) · [Repository](https://github.com/ms543-create/is218-bench-and-bolt) · [Implementation](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/app.py) · [Tests](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py) · [Open review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1) · [Portfolio presentation](https://ms543-create.github.io/career---portfolio/demo.html)
+[App setup](https://github.com/ms543-create/is218-bench-and-bolt#run-locally) · [Repository](https://github.com/ms543-create/is218-bench-and-bolt) · [Workflow tests](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/tests/test_workflow.py) · [Studio review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1) · [Portfolio article](https://ms543-create.github.io/career---portfolio/group-case-study.html)
 
-### Request through handoff
+### Run the app and try the handoff
 
-1. Coordinator enters synthetic rider label, city bike, Brake rub and preferred Friday. The server saves Pending review and issues B-number.
-2. Accept and hand to repair queue. Accepted means the shop took the job, not that Friday is booked.
-3. Repair staff finish the work; coordinator marks Completed. The detail gives the coordinator the next rider-handoff step. This is an on-screen role handoff on one trusted workstation, not separate authenticated staff accounts or a sent message.
-4. Reopen the queue and restart the app: same request, values and status remain in SQLite. The event history preserves the transitions.
+Clone the repository and run these commands from its root using Python 3.14 and PowerShell. On macOS or Linux, use `.venv/bin/python` for the last two commands.
 
-### Decision and experiment
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m flask --app app run --host ::1 --port 8765
+```
 
-Flask validates fields and transitions before committing SQLite changes. Queue and detail share one stored row. A transaction makes the status update and history entry atomic. A transition table keeps the four states inspectable. The test compares it with simpler conditionals over 25 state pairs, including an unknown state: no differences. The table was chosen for readability, not a measured speed advantage. Local-only scope avoids claiming production access control; public deployment needs authenticated coordinator permissions.
+Leave the terminal open and open the [local coordinator queue](http://[::1]:8765/). Use synthetic data. Enter **Demo rider / City / Brake rub / Friday**, find the request under **Pending review**, and accept it to hand it to repair staff. Mark it **Completed**, reopen its reference, and describe the final handoff from its history. Friday remains the rider’s preferred day. Restart using the same command and confirm that the same entry and history are still there.
 
-### Checks observed December 3
+### Acceptance checks against the simulated customer scenario
 
-Nine pytest cases passed: full intake/accept/complete with consistent views and a new app instance using the same store; rejected direct completion and repeated/terminal transitions with unchanged event count; five invalid-input cases creating zero rows; CSRF rejection, non-local/foreign-host rejection, escaped HTML, decline finality and missing record; and the 25-pair pattern comparison. A template encoding error found during the first run was fixed and the full suite passed afterward.
+The tests use Maya Chen’s fictional requirements from the prepared scenario as the expected results. Simulated customer sign-off remains pending. [Simulated customer scenario](https://github.com/ms543-create/is218-bench-and-bolt/blob/main/customer-kit/scenarios/repair-shop.md)
 
-**Attempted:** embedded-browser navigation to the local app timed out. Browser gameplay, full keyboard and phone checks remain unverified. Test-client rendering and workflow checks do not replace browser or real-person testing.
+| Story | Automated result |
+| --- | --- |
+| Record an inquiry | Valid data saves with a reference. Blank or otherwise invalid input creates no request. |
+| Review the queue | The queue and detail agree on the status. Reopening with the same SQLite database preserves the request. |
+| Make a decision | Accept, decline, and complete follow the state table. A request to complete a pending inquiry returns HTTP 409. |
+| Hand off the repair | Acceptance and completion appear in the history, which is still available after restarting the app with the same database. |
 
-### Contribution, process and next work
+The scenario’s optional **Needs follow-up** flag was deferred so the release could focus on intake, status changes, and handoff. Flask validates transitions before saving the new status and its history entry in one SQLite transaction. The transition table matched the conditional reference on all 25 state pairs tested.
 
-Momo chose the direction and approved this workflow; Codex wrote the app, templates, tests and documentation. Momo's independent explanation and rehearsal remain pending. No teammate research, version comparison, feedback or reviewer retry is claimed. Instructor confirmation of solo work and a different real reviewer remain open. No optional follow-up flag was added.
+### Real peer review and follow-up
 
-**Peer task:** record an inquiry, explain why Friday is not booked, accept it and locate the repair handoff, complete it and reopen its history. Report the specific confusing step in issue 1. Record a decision and linked fix/check, then ask the same reader to retry before closing.
+Give a classmate the handoff task above without steering them through the controls. Ask them to record where they paused, what they expected, and what changed if they tried it again. The [Studio review issue](https://github.com/ms543-create/is218-bench-and-bolt/issues/1) currently contains the task and technical checks. A real peer’s comment, a fix prompted by that feedback, and their retry are pending.
 
-**Changed** — Built persistent staff intake, request queue, permitted status changes and saved handoff history.
-
-**Checked** — Nine automated cases passed; browser rehearsal was attempted but could not connect.
-
-**Next** — Rehearse locally, complete keyboard/phone and real peer checks, and confirm the solo arrangement.
-
-**Personal contribution for owner review** — I chose the local staff workflow and directed AI to implement it. Codex authored and ran the tests; I still need to rehearse and explain the code independently.
+**Technical fix and verification.** Bench & Bolt now has its own session cookie name. This addresses the form error observed when switching between two localhost apps in the same browser. Codex reran the suite and all **10 tests passed**, including the cookie-name regression. [Fix and test](https://github.com/ms543-create/is218-bench-and-bolt/commit/76bc9a28f1a0334bdfc80aecbbcd639347920f50)
