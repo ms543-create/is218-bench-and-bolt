@@ -19,6 +19,11 @@ def create(c, **changes):
 def change(c,target):
     return c.post('/request/1/status',data=dict(target=target,csrf_token=token(c)))
 
+def test_intake_uses_a_separate_session_cookie(setup):
+    client, _ = setup
+    response = client.get('/new')
+    assert any(cookie.startswith('bench_bolt_session=') for cookie in response.headers.getlist('Set-Cookie'))
+
 def test_handoff_restart_and_views(setup):
     c,config=setup
     assert create(c).status_code==303

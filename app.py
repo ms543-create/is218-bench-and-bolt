@@ -19,7 +19,14 @@ def create_app(config=None):
         try:
             with key.open("x") as f: f.write(secrets.token_hex(32))
         except FileExistsError: pass
-    app.config.update(SECRET_KEY=key.read_text(), DATABASE=str(Path(app.instance_path)/"requests.sqlite"), MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+    app.config.update(
+        SECRET_KEY=key.read_text(),
+        DATABASE=str(Path(app.instance_path) / "requests.sqlite"),
+        MAX_CONTENT_LENGTH=16384,
+        SESSION_COOKIE_NAME="bench_bolt_session",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
     if config: app.config.update(config)
     CSRFProtect(app)
     def connect():
